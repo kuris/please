@@ -9,6 +9,68 @@ window.Sound = (() => {
   let cricketTimer = null, nightEventTimer = null, windSrc = null;
   let noiseBuf = null, brownBuf = null;
   let mirrorNodes = null, lastHeartAt = 0, lastHoverAt = 0;
+  let bgmEl = null, bgmTrack = null, bgmFadeTimer = null;
+
+  function bgmTargetVol() {
+    return (muted || !ambientOn) ? 0 : Math.max(0, Math.min(1, volume * 0.28));
+  }
+  function fadeBgmTo(target, ms = 600, onDone) {
+    if (!bgmEl) { if (onDone) onDone(); return; }
+    clearInterval(bgmFadeTimer);
+    const start = bgmEl.volume;
+    const steps = Math.max(1, Math.round(ms / 40));
+    let i = 0;
+    bgmFadeTimer = setInterval(() => {
+      i++;
+      if (!bgmEl) { clearInterval(bgmFadeTimer); return; }
+      const t = i / steps;
+      bgmEl.volume = Math.max(0, Math.min(1, start + (target - start) * t));
+      if (i >= steps) {
+        clearInterval(bgmFadeTimer);
+        if (onDone) onDone();
+      }
+    }, 40);
+  }
+  function playBGM(track) {
+    if (!track) return;
+    if (bgmTrack === track && bgmEl) {
+      if (bgmEl.paused) bgmEl.play().catch(() => {});
+      fadeBgmTo(bgmTargetVol(), 500);
+      return;
+    }
+    stopBGM(true);
+    bgmTrack = track;
+    try {
+      const a = new Audio('assets/audio/' + track + '.mp3');
+      a.loop = true;
+      a.volume = 0;
+      bgmEl = a;
+      a.play().then(() => {
+        if (bgmEl === a) fadeBgmTo(bgmTargetVol(), 900);
+      }).catch(() => {});
+    } catch (e) {}
+  }
+  function stopBGM(immediate = false) {
+    clearInterval(bgmFadeTimer);
+    if (!bgmEl) { bgmTrack = null; return; }
+    const old = bgmEl;
+    bgmEl = null;
+    bgmTrack = null;
+    if (immediate) {
+      try { old.pause(); old.src = ''; } catch (e) {}
+      return;
+    }
+    const start = old.volume;
+    let i = 0;
+    const t = setInterval(() => {
+      i++;
+      old.volume = Math.max(0, start * (1 - i / 10));
+      if (i >= 10) {
+        clearInterval(t);
+        try { old.pause(); old.src = ''; } catch (e) {}
+      }
+    }, 40);
+  }
 
   function init() {
     if (ctx) return;
@@ -562,14 +624,17 @@ window.Sound = (() => {
     muted = !!m;
     if (muted) stopMirrorHum();
     if (master && ctx) master.gain.setTargetAtTime(muted ? 0 : volume, ctx.currentTime, 0.04);
+    if (bgmEl) fadeBgmTo(bgmTargetVol(), 120);
   }
   function setAmbient(on) {
     ambientOn = !!on;
     if (ambBus && ctx) ambBus.gain.setTargetAtTime(ambientOn ? 0.9 : 0, ctx.currentTime, 0.08);
+    if (bgmEl) fadeBgmTo(bgmTargetVol(), 200);
   }
   function setVolume(v) {
     volume = Math.max(0, Math.min(1, Number(v)));
     if (master && ctx && !muted) master.gain.setTargetAtTime(volume, ctx.currentTime, 0.04);
+    if (bgmEl) bgmEl.volume = bgmTargetVol();
   }
 
   function vibrate(p) {
@@ -583,7 +648,7 @@ window.Sound = (() => {
     reveal, startMirrorHum, updateMirrorProximity, stopMirrorHum, heartbeat,
     eerie, ghostSigh, foxCry, gumihoScream, dokkaebiBeat, tigerRoar, reaperBell, yokaiReveal, wisp,
     wrong, good, loreUnlock, coin, gong, endingTheme, owl, windChime,
-    startAmbient, stopAmbient, setMuted, setAmbient, setVolume, vibrate,
+    startAmbient, stopAmbient, playBGM, stopBGM, setMuted, setAmbient, setVolume, vibrate,
     get muted() { return muted; },
     get ambientOn() { return ambientOn; },
     get volume() { return volume; }

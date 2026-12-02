@@ -175,6 +175,7 @@
     const d = day();
     if (!Sound.ambientOn) Sound.setAmbient(false);
     Sound.startAmbient(d.id);
+    Sound.playBGM('bgm_night');
     $('#tb-day').textContent = d.title;
     $('#tb-date').textContent = d.date;
     $('#rules-panel').innerHTML = `<h3>관아 방(榜) <small>${d.date}</small></h3>${rulesListHTML(d)}`;
@@ -711,6 +712,7 @@
       <div>📜 야사 도감: <b>${Store.getLore().length} / ${D.lore.length}</b> · 획득 엔딩: <b>${Store.getEndings().length} / ${D.endings.length}</b></div>`;
     show('screen-ending');
     Sound.endingTheme(e.tone);
+    Sound.playBGM('bgm_ending');
     setTimeout(() => { Sound.stamp(id === 'eaten' || id === 'corrupt' ? 'deny' : 'pass'); Sound.vibrate(60); }, 350);
   }
   function shareText() {
@@ -844,8 +846,9 @@
     // 첫 사용자 입력 시 Web Audio 자동 활성화 및 타이틀 밤바람 앰비언스 시작
     const unlockAudio = () => {
       Sound.resume();
-      if ($('#screen-title').classList.contains('active') && Sound.ambientOn && !Sound.muted) {
-        Sound.startAmbient(1);
+      if ($('#screen-title').classList.contains('active')) {
+        if (Sound.ambientOn && !Sound.muted) Sound.startAmbient(1);
+        Sound.playBGM('bgm_title');
       }
       document.removeEventListener('pointerdown', unlockAudio);
       document.removeEventListener('keydown', unlockAudio);
@@ -876,7 +879,7 @@
     $('#btn-share').addEventListener('click', share);
     $('#btn-ending-codex').addEventListener('click', openCodex);
     $('#btn-restart').addEventListener('click', newGame);
-    $('#btn-to-title').addEventListener('click', () => { Sound.click(); refreshTitle(); show('screen-title'); });
+    $('#btn-to-title').addEventListener('click', () => { Sound.click(); refreshTitle(); show('screen-title'); Sound.playBGM('bgm_title'); });
     $('#modal-close').addEventListener('click', closeModal);
     $('#modal').addEventListener('click', e => { if (e.target.id === 'modal') closeModal(); });
     document.addEventListener('keydown', e => {
@@ -887,7 +890,11 @@
     });
     bindLens();
     window.addEventListener('resize', () => Object.values(docs).forEach(n => setPos(n, n.offsetLeft, n.offsetTop)));
-    document.addEventListener('visibilitychange', () => { if (document.hidden) Sound.stopAmbient(); else if ($('#screen-game').classList.contains('active')) Sound.startAmbient(); });
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden) { Sound.stopAmbient(); Sound.stopBGM(); }
+      else if ($('#screen-game').classList.contains('active')) { Sound.startAmbient(); Sound.playBGM('bgm_night'); }
+      else if ($('#screen-title').classList.contains('active')) { Sound.playBGM('bgm_title'); }
+    });
   }
   document.addEventListener('DOMContentLoaded', init);
 })();
