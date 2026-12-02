@@ -674,6 +674,13 @@
 
   let adSenseLoaded = false;
   function loadAdSenseOnce() {
+    const sp = $('#settle-partner');
+    if (sp && !sp.dataset.loaded) {
+      sp.dataset.loaded = '1';
+      sp.innerHTML = '<iframe src="https://coupa.ng/cry4qw" width="100%" height="75" frameborder="0" scrolling="no" referrerpolicy="unsafe-url"></iframe>' +
+        '<p class="partner-notice">이 포스팅은 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.</p>';
+      sp.hidden = false;
+    }
     if (adSenseLoaded) return;
     adSenseLoaded = true;
     window.adsbygoogle = window.adsbygoogle || [];
