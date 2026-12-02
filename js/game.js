@@ -670,12 +670,36 @@
     rows.forEach((r, i) => setTimeout(() => Sound.abacus(r.amount < 0), Math.round((0.15 + i * 0.12) * 1000)));
     setTimeout(() => Sound.coin(), Math.round(delay * 1000));
   }
+  function runNextNightAd(onDone) {
+    let done = false;
+    const finish = () => { if (done) return; done = true; onDone(); };
+    if (typeof window.adBreak !== 'function') return finish();
+    const timer = setTimeout(finish, 1200);
+    try {
+      window.adBreak({
+        type: 'next',
+        name: 'next-night',
+        beforeAd: () => { clearTimeout(timer); Sound.stopBGM(); },
+        afterAd: () => {},
+        adBreakDone: () => { clearTimeout(timer); finish(); }
+      });
+    } catch (e) {
+      clearTimeout(timer);
+      finish();
+    }
+  }
+
   function afterSettle() {
     Sound.click();
-    if (S.dayLog === null && Store.getSave() && Store.getSave().dayIdx === S.dayIdx && S.dayIdx < D.days.length && $('#btn-next-day').textContent !== '결말 보기') {
-      return goIntro();
-    }
-    showEnding(determineEnding());
+    const btn = $('#btn-next-day');
+    if (btn) btn.disabled = true;
+    runNextNightAd(() => {
+      if (btn) btn.disabled = false;
+      if (S.dayLog === null && Store.getSave() && Store.getSave().dayIdx === S.dayIdx && S.dayIdx < D.days.length && $('#btn-next-day').textContent !== '결말 보기') {
+        return goIntro();
+      }
+      showEnding(determineEnding());
+    });
   }
 
   /* =========================================================
