@@ -176,6 +176,10 @@
     if (!Sound.ambientOn) Sound.setAmbient(false);
     Sound.startAmbient(d.id);
     Sound.playBGM('bgm_night');
+    if (window.Voice) {
+      Voice.stop(true);
+      if (d.id === 1) Voice.play('intro_narration', 'intro/intro_narration.mp3', { priority: 2 });
+    }
     $('#tb-day').textContent = d.title;
     $('#tb-date').textContent = d.date;
     $('#rules-panel').innerHTML = `<h3>관아 방(榜) <small>${d.date}</small></h3>${rulesListHTML(d)}`;
@@ -229,6 +233,9 @@
     }, 450);
     renderQuestions();
     say(v.title, v.dialogue);
+    if (v.voice && window.Voice) {
+      setTimeout(() => { if (cur && cur.v && cur.v.id === v.id) Voice.play(v.id, v.voice, { priority: 2 }); }, 420);
+    }
     lockStamps(false);
   }
 
@@ -474,6 +481,7 @@
       const v = cur.v, cap = $('#scene-caption'), lc = $('#lens-caption');
       if (v.trueForm) {
         Sound.yokaiReveal(v.trueForm); Sound.vibrate([90, 40, 180]);
+        if (window.Voice) Voice.play('event_mirror_reveal', 'events/event_mirror_reveal.mp3', { priority: 3 });
         $('#lens').classList.add('yokai');
         lc.textContent = '본모습이 비친다!';
         cap.textContent = '⚠ ' + FORM_NAMES[v.trueForm];
@@ -568,6 +576,7 @@
 
     say(v.title, o.line, true);
     if (o.fx === 'eerie' || (v.trueForm && cur.revealed && choice === 'deny')) { Sound.yokaiReveal(v.trueForm); Sound.vibrate([60, 40, 120]); }
+    if (window.Voice && (o.fx === 'eerie' || S.warnings >= 2)) Voice.play('event_danger_whisper', 'events/event_danger_whisper.mp3', { priority: 2 });
     if (o.fx === 'tiger') { Sound.tigerRoar(true); Sound.vibrate([120, 40, 180]); }
     if (o.fx === 'reaper') { Sound.reaperBell(); flash('wisp'); Sound.vibrate([80, 50, 120]); }
     if (o.fx === 'wisp') { Sound.dokkaebiBeat(); flash('wisp'); }
@@ -667,6 +676,7 @@
     if (!last) { S.dayIdx++; S.visitorIdx = 0; Store.setSave(S); }
     show('screen-settle');
     Sound.paper();
+    if (window.Voice) Voice.stop(true);
     loadAdSenseOnce();
     rows.forEach((r, i) => setTimeout(() => Sound.abacus(r.amount < 0), Math.round((0.15 + i * 0.12) * 1000)));
     setTimeout(() => Sound.coin(), Math.round(delay * 1000));
@@ -736,6 +746,7 @@
   }
   function showEnding(id) {
     Sound.stopAmbient();
+    if (window.Voice) Voice.stop(true);
     const e = D.endings.find(x => x.id === id);
     Store.unlockEnding(id);
     Store.clearSave();
@@ -760,6 +771,7 @@
     show('screen-ending');
     Sound.endingTheme(e.tone);
     Sound.playBGM('bgm_ending');
+    if (e.voice && window.Voice) Voice.play('end_' + e.id, e.voice, { priority: 3 });
     setTimeout(() => { Sound.stamp(id === 'eaten' || id === 'corrupt' ? 'deny' : 'pass'); Sound.vibrate(60); }, 350);
   }
   function shareText() {
@@ -826,13 +838,31 @@
   }
   function openMenu() {
     Sound.resume(); Sound.click();
+    const st = Store.getSettings();
     const volPct = Math.round(Sound.volume * 100);
+    const bgmPct = Math.round((st.bgmVolume !== undefined ? st.bgmVolume : 0.85) * 100);
+    const sfxPct = Math.round((st.sfxVolume !== undefined ? st.sfxVolume : 0.85) * 100);
+    const voicePct = Math.round((st.voiceVolume !== undefined ? st.voiceVolume : 0.9) * 100);
+    const voiceOn = st.voiceEnabled !== false;
     openModal(`<h2>☰ 메뉴 및 음향 설정</h2>
       <div class="sound-box">
         <div class="sound-row">
           <label for="m-vol">🔊 전체 음량 (<b id="m-vol-val">${volPct}%</b>)</label>
           <input type="range" id="m-vol" min="0" max="100" value="${volPct}">
         </div>
+        <div class="sound-row">
+          <label for="m-bgm">🎵 배경음악 음량 (<b id="m-bgm-val">${bgmPct}%</b>)</label>
+          <input type="range" id="m-bgm" min="0" max="100" value="${bgmPct}">
+        </div>
+        <div class="sound-row">
+          <label for="m-sfx">🔔 효과음 음량 (<b id="m-sfx-val">${sfxPct}%</b>)</label>
+          <input type="range" id="m-sfx" min="0" max="100" value="${sfxPct}">
+        </div>
+        <div class="sound-row">
+          <label for="m-voice">🎙 음성 음량 (<b id="m-voice-val">${voicePct}%</b>)</label>
+          <input type="range" id="m-voice" min="0" max="100" value="${voicePct}">
+        </div>
+        <div class="sound-row"><label><input type="checkbox" id="opt-voice" ${voiceOn ? 'checked' : ''}> AI 음성 연출 사용</label></div>
         <div class="sound-test">
           <span>효과음 시연:</span>
           <button class="q-chip sfx-demo" data-sfx="stamp">도장(通)</button>
@@ -858,6 +888,28 @@
       Store.setSettings({ volume: v, muted: Sound.muted });
     };
     volInput.onchange = () => Sound.abacus(false);
+    $('#m-bgm').oninput = e => {
+      const v = Number(e.target.value) / 100;
+      $('#m-bgm-val').textContent = e.target.value + '%';
+      Sound.setBgmVolume(v);
+      Store.setSettings({ bgmVolume: v });
+    };
+    $('#m-sfx').oninput = e => {
+      const v = Number(e.target.value) / 100;
+      $('#m-sfx-val').textContent = e.target.value + '%';
+      Sound.setSfxVolume(v);
+      Store.setSettings({ sfxVolume: v });
+    };
+    $('#m-voice').oninput = e => {
+      const v = Number(e.target.value) / 100;
+      $('#m-voice-val').textContent = e.target.value + '%';
+      if (window.Voice) Voice.setVolume(v);
+      Store.setSettings({ voiceVolume: v });
+    };
+    $('#opt-voice').onchange = e => {
+      if (window.Voice) Voice.setEnabled(e.target.checked);
+      Store.setSettings({ voiceEnabled: e.target.checked });
+    };
     document.querySelectorAll('.sfx-demo').forEach(b => b.addEventListener('click', () => {
       Sound.resume();
       if (Sound.muted) { Sound.setMuted(false); syncSoundButtons(); }
@@ -870,10 +922,10 @@
     }));
     $('#m-help').onclick = openHelp;
     $('#m-codex').onclick = openCodex;
-    $('#m-title').onclick = () => { closeModal(); Sound.stopAmbient(); refreshTitle(); show('screen-title'); };
+    $('#m-title').onclick = () => { closeModal(); Sound.stopAmbient(); if (window.Voice) Voice.stop(true); refreshTitle(); show('screen-title'); Sound.playBGM('bgm_title'); };
     $('#m-reset').onclick = () => {
       if (confirm('진행 상황, 야사 도감, 엔딩 기록이 모두 지워집니다. 계속할까요?')) {
-        Store.resetAll(); closeModal(); Sound.stopAmbient(); refreshTitle(); show('screen-title'); toast('모든 기록을 지웠습니다.');
+        Store.resetAll(); closeModal(); Sound.stopAmbient(); if (window.Voice) Voice.resetSession(); refreshTitle(); show('screen-title'); toast('모든 기록을 지웠습니다.');
       }
     };
   }
@@ -884,8 +936,15 @@
   function init() {
     const st = Store.getSettings();
     if (st.volume !== undefined) Sound.setVolume(st.volume);
+    if (st.bgmVolume !== undefined) Sound.setBgmVolume(st.bgmVolume);
+    if (st.sfxVolume !== undefined) Sound.setSfxVolume(st.sfxVolume);
     Sound.setMuted(!!st.muted);
     Sound.setAmbient(st.ambient !== false);
+    if (window.Voice) {
+      Voice.setEnabled(st.voiceEnabled !== false);
+      if (st.voiceVolume !== undefined) Voice.setVolume(st.voiceVolume);
+      Voice.setMuted(!!st.muted);
+    }
     syncSoundButtons();
     refreshTitle();
     preloadArt();
@@ -926,7 +985,7 @@
     $('#btn-share').addEventListener('click', share);
     $('#btn-ending-codex').addEventListener('click', openCodex);
     $('#btn-restart').addEventListener('click', newGame);
-    $('#btn-to-title').addEventListener('click', () => { Sound.click(); refreshTitle(); show('screen-title'); Sound.playBGM('bgm_title'); });
+    $('#btn-to-title').addEventListener('click', () => { Sound.click(); if (window.Voice) Voice.stop(true); refreshTitle(); show('screen-title'); Sound.playBGM('bgm_title'); });
     $('#modal-close').addEventListener('click', closeModal);
     $('#modal').addEventListener('click', e => { if (e.target.id === 'modal') closeModal(); });
     document.addEventListener('keydown', e => {
@@ -938,7 +997,7 @@
     bindLens();
     window.addEventListener('resize', () => Object.values(docs).forEach(n => setPos(n, n.offsetLeft, n.offsetTop)));
     document.addEventListener('visibilitychange', () => {
-      if (document.hidden) { Sound.stopAmbient(); Sound.stopBGM(); }
+      if (document.hidden) { Sound.stopAmbient(); Sound.stopBGM(); if (window.Voice) Voice.stop(true); }
       else if ($('#screen-game').classList.contains('active')) { Sound.startAmbient(); Sound.playBGM('bgm_night'); }
       else if ($('#screen-title').classList.contains('active')) { Sound.playBGM('bgm_title'); }
     });

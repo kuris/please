@@ -10,9 +10,24 @@ window.Sound = (() => {
   let noiseBuf = null, brownBuf = null;
   let mirrorNodes = null, lastHeartAt = 0, lastHoverAt = 0;
   let bgmEl = null, bgmTrack = null, bgmFadeTimer = null;
+  let bgmDuck = false, bgmVol = 0.85, sfxVol = 0.85;
 
   function bgmTargetVol() {
-    return (muted || !ambientOn) ? 0 : Math.max(0, Math.min(1, volume * 0.28));
+    if (muted || !ambientOn) return 0;
+    const base = Math.max(0, Math.min(1, volume * bgmVol * 0.28));
+    return bgmDuck ? base * 0.3 : base;
+  }
+  function setDuck(active) {
+    bgmDuck = !!active;
+    if (bgmEl) fadeBgmTo(bgmTargetVol(), bgmDuck ? 250 : 600);
+  }
+  function setBgmVolume(v) {
+    bgmVol = Math.max(0, Math.min(1, Number(v)));
+    if (bgmEl) fadeBgmTo(bgmTargetVol(), 120);
+  }
+  function setSfxVolume(v) {
+    sfxVol = Math.max(0, Math.min(1, Number(v)));
+    if (sfxBus && ctx) sfxBus.gain.setTargetAtTime(sfxVol, ctx.currentTime, 0.04);
   }
   function fadeBgmTo(target, ms = 600, onDone) {
     if (!bgmEl) { if (onDone) onDone(); return; }
@@ -625,6 +640,7 @@ window.Sound = (() => {
     if (muted) stopMirrorHum();
     if (master && ctx) master.gain.setTargetAtTime(muted ? 0 : volume, ctx.currentTime, 0.04);
     if (bgmEl) fadeBgmTo(bgmTargetVol(), 120);
+    if (window.Voice) Voice.setMuted(muted);
   }
   function setAmbient(on) {
     ambientOn = !!on;
@@ -648,7 +664,7 @@ window.Sound = (() => {
     reveal, startMirrorHum, updateMirrorProximity, stopMirrorHum, heartbeat,
     eerie, ghostSigh, foxCry, gumihoScream, dokkaebiBeat, tigerRoar, reaperBell, yokaiReveal, wisp,
     wrong, good, loreUnlock, coin, gong, endingTheme, owl, windChime,
-    startAmbient, stopAmbient, playBGM, stopBGM, setMuted, setAmbient, setVolume, vibrate,
+    startAmbient, stopAmbient, playBGM, stopBGM, setDuck, setBgmVolume, setSfxVolume, setMuted, setAmbient, setVolume, vibrate,
     get muted() { return muted; },
     get ambientOn() { return ambientOn; },
     get volume() { return volume; }

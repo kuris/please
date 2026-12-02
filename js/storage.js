@@ -3,7 +3,7 @@
  * ========================================================= */
 window.Store = (() => {
   const KEY = 'yagan-geommunso-v1';
-  const blank = () => ({ save: null, lore: [], endings: [], settings: { muted: false, ambient: true, volume: 0.85 }, plays: 0 });
+  const blank = () => ({ save: null, lore: [], endings: [], settings: { muted: false, ambient: true, volume: 0.85, bgmVolume: 0.85, sfxVolume: 0.85, voiceEnabled: true, voiceVolume: 0.9 }, plays: 0 });
 
   function read() {
     try {

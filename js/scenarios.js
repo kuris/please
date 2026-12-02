@@ -231,7 +231,7 @@ window.GAME_DATA = {
           }
         },
         {
-          id: 'arang',
+          id: 'arang', voice: 'characters/char_arang_1.mp3',
           title: '소복 입은 처녀',
           look: { style: 'daenggi', cloth: '#eeefe9', cloth2: '#c9d3cf', skirt: '#b7c6c1', expr: 'sad', gender: 'f', age: 'young', skin: '#ecd3bb' },
           trueForm: 'wonhon',
@@ -327,7 +327,7 @@ window.GAME_DATA = {
       ],
       visitors: [
         {
-          id: 'ricecake',
+          id: 'ricecake', voice: 'characters/char_ricecake_warn.mp3',
           title: '떡장수 할멈',
           look: { style: 'headscarf', cloth: '#9c8f7a', cloth2: '#6d6352', skirt: '#5b5a66', hair: '#a9a59e', expr: 'smile', gender: 'f', age: 'old', extras: ['basket'] },
           trueForm: null,
@@ -377,7 +377,7 @@ window.GAME_DATA = {
           }
         },
         {
-          id: 'dokkaebi',
+          id: 'dokkaebi', voice: 'characters/char_dokkaebi_1.mp3',
           title: '덩치 큰 사내',
           look: { style: 'topknot', cloth: '#4d5b73', cloth2: '#2f3a4d', expr: 'smile', gender: 'm', age: 'adult', beard: 'full', skin: '#d9a982' },
           trueForm: 'dokkaebi',
@@ -410,7 +410,7 @@ window.GAME_DATA = {
           lore: 'dokkaebi'
         },
         {
-          id: 'yeonhwa',
+          id: 'yeonhwa', voice: 'characters/char_yeonhwa_1.mp3',
           title: '아리따운 규수',
           look: { style: 'jokduri', cloth: '#2f6b4f', cloth2: '#b8292f', skirt: '#b8292f', expr: 'smile', gender: 'f', age: 'young', bride: true, skin: '#f1d9c2' },
           trueForm: 'gumiho',
@@ -528,7 +528,7 @@ window.GAME_DATA = {
           }
         },
         {
-          id: 'janghwa',
+          id: 'janghwa', voice: 'characters/char_janghwa_1.mp3',
           title: '물기 젖은 처녀',
           look: { style: 'daenggi', cloth: '#c8d6c9', cloth2: '#9fb5a4', skirt: '#9e3b42', expr: 'sad', gender: 'f', age: 'young', skin: '#ead6c4' },
           trueForm: 'wonhon',
@@ -560,7 +560,7 @@ window.GAME_DATA = {
           lore: 'janghwa'
         },
         {
-          id: 'forger',
+          id: 'forger', voice: 'characters/char_forger_1.mp3',
           title: '얼굴 가린 아전',
           look: { style: 'hood', cloth: '#454e5e', cloth2: '#2a303b', expr: 'shifty', gender: 'm', age: 'adult', scar: true },
           trueForm: null,
@@ -666,7 +666,7 @@ window.GAME_DATA = {
           }
         },
         {
-          id: 'tiger_monk',
+          id: 'tiger_monk', voice: 'characters/char_tiger_1.mp3',
           title: '삿갓 쓴 노승',
           look: { style: 'paeraengi', cloth: '#54534e', cloth2: '#33322e', expr: 'calm', gender: 'm', age: 'old', beard: 'full' },
           trueForm: 'tiger',
@@ -698,7 +698,7 @@ window.GAME_DATA = {
           lore: 'tiger'
         },
         {
-          id: 'shaman',
+          id: 'shaman', voice: 'characters/char_shaman_1.mp3',
           title: '방울 든 무당',
           look: { style: 'jokduri', cloth: '#9e2b34', cloth2: '#d9a441', skirt: '#2b4570', expr: 'stern', gender: 'f', age: 'adult' },
           trueForm: null,
@@ -756,7 +756,7 @@ window.GAME_DATA = {
       ],
       visitors: [
         {
-          id: 'bridegroom',
+          id: 'bridegroom', voice: 'characters/char_bridegroom_1.mp3',
           title: '창백한 새신랑',
           look: { style: 'gat', cloth: '#3b5278', cloth2: '#25354f', expr: 'sad', gender: 'm', age: 'young', skin: '#e3dcd6' },
           trueForm: 'wonhon',
@@ -786,7 +786,7 @@ window.GAME_DATA = {
           }
         },
         {
-          id: 'fox_sister',
+          id: 'fox_sister', voice: 'characters/char_fox_sister_1.mp3',
           title: '앳된 양반 댁 처녀',
           look: { style: 'daenggi', cloth: '#d97a8c', cloth2: '#f0c978', skirt: '#4a6b8a', expr: 'smile', gender: 'f', age: 'young' },
           trueForm: 'gumiho',
@@ -818,7 +818,7 @@ window.GAME_DATA = {
           lore: 'fox_sister'
         },
         {
-          id: 'reaper',
+          id: 'reaper', voice: 'characters/char_reaper_1.mp3',
           title: '검은 도포의 사자',
           look: { style: 'gat', cloth: '#1b1e26', cloth2: '#0f1117', expr: 'stern', gender: 'm', age: 'adult', skin: '#cfd8dc' },
           trueForm: 'reaper',
@@ -850,7 +850,7 @@ window.GAME_DATA = {
           lore: 'reaper'
         },
         {
-          id: 'inspector',
+          id: 'inspector', voice: 'characters/char_inspector_1.mp3',
           title: '파립 쓴 나그네',
           look: { style: 'gat', cloth: '#8b8374', cloth2: '#595348', expr: 'calm', gender: 'm', age: 'adult', beard: 'stubble' },
           trueForm: null,
@@ -1017,7 +1017,7 @@ window.GAME_DATA = {
   /* ---------- 엔딩 (위에서부터 우선 판정) ---------- */
   endings: [
     {
-      id: 'eaten',
+      id: 'eaten', voice: 'endings/end_eaten.mp3',
       title: '요괴의 먹이',
       hanja: '餌',
       tone: 'blood',
@@ -1040,7 +1040,7 @@ window.GAME_DATA = {
       ]
     },
     {
-      id: 'haewon',
+      id: 'haewon', voice: 'endings/end_haewon.mp3',
       title: '원혼의 해원자',
       hanja: '解',
       tone: 'spirit',
@@ -1051,7 +1051,7 @@ window.GAME_DATA = {
       ]
     },
     {
-      id: 'upright',
+      id: 'upright', voice: 'endings/end_upright.mp3',
       title: '청렴한 포졸',
       hanja: '淸',
       tone: 'clean',

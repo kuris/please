@@ -1,0 +1,63 @@
+{
+  "project": "please",
+  "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-VoiceDesign-4bit",
+  "language": "Korean",
+  "voices": {
+    "narrator_m": {
+      "instruct": "Deep, grave Korean middle-aged male narrator, slow dramatic classical storytelling tone, eerie nighttime mood.",
+      "seed": 2001
+    },
+    "old_woman": {
+      "instruct": "Elderly Korean grandmother voice, slightly raspy shaky tone, slow eerie caution.",
+      "seed": 2002
+    },
+    "ghost_f": {
+      "instruct": "Young Korean woman, sorrowful trembling breathy voice, haunting tragic lament, slow pace.",
+      "seed": 2003
+    },
+    "gumiho_f": {
+      "instruct": "Soft alluring Korean woman in her 20s, quiet silky uncanny tone, subtle chilling sweetness.",
+      "seed": 2004
+    },
+    "reaper_m": {
+      "instruct": "Cold, solemn Korean male voice in his 40s, deep resonant authority, emotionless ominous delivery.",
+      "seed": 2005
+    },
+    "official_m": {
+      "instruct": "Stern Korean male official in his 40s, crisp commanding classical Joseon cadence.",
+      "seed": 2006
+    },
+    "dokkaebi_m": {
+      "instruct": "Boisterous rough Korean male voice in his 40s, booming mischievous chuckle, gruff tone.",
+      "seed": 2007
+    },
+    "low_omen_m": {
+      "instruct": "Low ominous Korean male voice, hollow flat uncanny cadence, cold unsettling stillness.",
+      "seed": 2008
+    },
+    "whisper_unknown": {
+      "instruct": "Eerie unearthly Korean whisper, soft breathy chilling tone, slow deliberate pauses.",
+      "seed": 2009
+    }
+  },
+  "clips": [
+    { "id": "intro_narration", "voice": "narrator_m", "fx": "trad_narr", "out": "assets/audio/voice/intro/intro_narration.mp3", "text": "해가 지면 이 고을의 문은 닫힌다. 그대는 지나가는 자가 사람인지 아닌지 살펴야 한다." },
+    { "id": "char_arang_1", "voice": "ghost_f", "fx": "trad_ghost", "out": "assets/audio/voice/characters/char_arang_1.mp3", "text": "나리... 소인은 아직 돌아가지 못하였사옵니다." },
+    { "id": "char_ricecake_warn", "voice": "old_woman", "fx": "trad_narr", "out": "assets/audio/voice/characters/char_ricecake_warn.mp3", "text": "나리, 이 늙은이의 얼굴을 그리 오래 살피지 마시오." },
+    { "id": "char_dokkaebi_1", "voice": "dokkaebi_m", "fx": "trad_narr", "out": "assets/audio/voice/characters/char_dokkaebi_1.mp3", "text": "허허! 이보게, 김서방! 밤길이 꽤나 적적하구먼." },
+    { "id": "char_yeonhwa_1", "voice": "gumiho_f", "fx": "whisper", "out": "assets/audio/voice/characters/char_yeonhwa_1.mp3", "text": "나리... 밤늦게 송구하옵니다. 이리 가까이 보시니 부끄럽사옵니다." },
+    { "id": "char_janghwa_1", "voice": "ghost_f", "fx": "trad_ghost", "out": "assets/audio/voice/characters/char_janghwa_1.mp3", "text": "나리... 물이 너무 차갑사옵니다. 제발 동생에게 갈 수 있게 열어 주십시오." },
+    { "id": "char_forger_1", "voice": "official_m", "fx": "clean", "out": "assets/audio/voice/characters/char_forger_1.mp3", "text": "헛흠! 나는 한성부 서리 민치수요! 파발 길이 급하니 어서 비키시오!" },
+    { "id": "char_tiger_1", "voice": "low_omen_m", "fx": "trad_reaper", "out": "assets/audio/voice/characters/char_tiger_1.mp3", "text": "소승은 인제 백담사로 돌아가는 묘운이라 하오. 길을 비키시오." },
+    { "id": "char_shaman_1", "voice": "old_woman", "fx": "trad_narr", "out": "assets/audio/voice/characters/char_shaman_1.mp3", "text": "이 고개에 원통한 넋과 짐승의 피 냄새가 뒤섞였구나. 조심하시오." },
+    { "id": "char_bridegroom_1", "voice": "low_omen_m", "fx": "trad_ghost", "out": "assets/audio/voice/characters/char_bridegroom_1.mp3", "text": "혼례에 늦으면 안 됩니다... 신부가 고개 너머에서 기다리고 있거든요." },
+    { "id": "char_fox_sister_1", "voice": "gumiho_f", "fx": "whisper", "out": "assets/audio/voice/characters/char_fox_sister_1.mp3", "text": "나으리, 안녕하시어요? 소영이라 하옵니다. 이리 보지 마시어요." },
+    { "id": "char_reaper_1", "voice": "reaper_m", "fx": "trad_reaper", "out": "assets/audio/voice/characters/char_reaper_1.mp3", "text": "길을 비켜라, 산 자의 포졸이여. 명부에 적힌 이름은 거스를 수 없는 법." },
+    { "id": "char_inspector_1", "voice": "official_m", "fx": "trad_narr", "out": "assets/audio/voice/characters/char_inspector_1.mp3", "text": "밤늦게 수고가 많구려, 포졸 양반. 한성 사는 박문수라 하오." },
+    { "id": "event_mirror_reveal", "voice": "whisper_unknown", "fx": "trad_ghost", "out": "assets/audio/voice/events/event_mirror_reveal.mp3", "text": "이제야... 나를 알아보는구나." },
+    { "id": "event_danger_whisper", "voice": "whisper_unknown", "fx": "whisper", "out": "assets/audio/voice/events/event_danger_whisper.mp3", "text": "뒤를 돌아보지 마시오." },
+    { "id": "end_eaten", "voice": "reaper_m", "fx": "trad_reaper", "out": "assets/audio/voice/endings/end_eaten.mp3", "text": "그날 밤, 고갯마루 검문소의 청사초롱이 하나둘 꺼졌다." },
+    { "id": "end_haewon", "voice": "ghost_f", "fx": "trad_ghost", "out": "assets/audio/voice/endings/end_haewon.mp3", "text": "고맙사옵니다, 나리. 이제야 넋을 놓고 떠날 수 있겠사옵니다." },
+    { "id": "end_upright", "voice": "narrator_m", "fx": "trad_narr", "out": "assets/audio/voice/endings/end_upright.mp3", "text": "엿새 밤 동안 그대는 흔들리지 않고 검문소를 지켜내었다." }
+  ]
+}
