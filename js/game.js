@@ -667,8 +667,24 @@
     if (!last) { S.dayIdx++; S.visitorIdx = 0; Store.setSave(S); }
     show('screen-settle');
     Sound.paper();
+    loadAdSenseOnce();
     rows.forEach((r, i) => setTimeout(() => Sound.abacus(r.amount < 0), Math.round((0.15 + i * 0.12) * 1000)));
     setTimeout(() => Sound.coin(), Math.round(delay * 1000));
+  }
+
+  let adSenseLoaded = false;
+  function loadAdSenseOnce() {
+    if (adSenseLoaded) return;
+    adSenseLoaded = true;
+    window.adsbygoogle = window.adsbygoogle || [];
+    window.adBreak = window.adConfig = function (o) { window.adsbygoogle.push(o); };
+    window.adConfig({ preloadAdBreaks: 'on', sound: 'on' });
+    const s = document.createElement('script');
+    s.async = true;
+    s.crossOrigin = 'anonymous';
+    s.dataset.adFrequencyHint = '30s';
+    s.src = 'https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-3321070604000141';
+    document.head.appendChild(s);
   }
   function runNextNightAd(onDone) {
     let done = false;
