@@ -100,6 +100,19 @@
     f.className = ''; void f.offsetWidth; f.className = type;
   }
 
+  function applyAccessibility() {
+    const st = Store.getSettings();
+    const app = $('#app');
+    if (app) {
+      const animOff = st.fastMode || st.visitorAnim === 'off';
+      const animSimple = !animOff && st.visitorAnim === 'simple';
+      app.classList.toggle('anim-off', animOff);
+      app.classList.toggle('anim-simple', animSimple);
+    }
+    if (window.AmbientSfx) AmbientSfx.setVolume(st.ambientSfxVolume ?? 0.8);
+    if (window.SceneEffects) SceneEffects.setLevel(st.sceneFx || 'normal');
+  }
+
   /* ---------------- 사운드 설정 ---------------- */
   function syncSoundButtons() {
     const m = Sound.muted;
@@ -110,12 +123,14 @@
     Sound.resume();
     Sound.setMuted(!Sound.muted);
     Store.setSettings({ muted: Sound.muted });
+    applyAccessibility();
     syncSoundButtons();
   }
   function toggleAmbient() {
     Sound.resume();
     Sound.setAmbient(!Sound.ambientOn);
     Store.setSettings({ ambient: Sound.ambientOn });
+    applyAccessibility();
     syncSoundButtons();
     toast(Sound.ambientOn ? '🦗 귀뚜라미 소리를 켰다.' : '귀뚜라미 소리를 껐다.', '', 1600);
   }
@@ -207,7 +222,9 @@
     $('#scene-caption').className = 'scene-caption';
     show('screen-game');
     $('#desk-hint').classList.remove('hide');
-    setTimeout(nextVisitor, 700);
+    if (window.VisitorAnim) VisitorAnim.cancel();
+    if (window.SceneEffects) SceneEffects.start('checkpoint', Store.getSettings().sceneFx || 'normal');
+    nextVisitor();
   }
   function updateTopbar() {
     const d = day();
@@ -224,9 +241,15 @@
     const d = day();
     if (S.visitorIdx >= d.visitors.length) return endDay();
     const v = d.visitors[S.visitorIdx];
-    cur = { v, revealed: false, decided: false, ready: false, asked: new Set() };
+    const presets = window.ANIMATION_PRESETS;
+    const pattern = presets ? presets.pickPattern(v, d, S.visitorIdx) : null;
+    const hesitationAction = presets ? presets.pickHesitationAction(v, d) : '';
+    cur = { v, pattern, revealed: false, decided: false, ready: false, asked: new Set() };
     busy = false;
     lockStamps(true);
+    $('#speech-name').textContent = '검문소';
+    $('#speech-text').textContent = '손님이 다가오는 중…';
+    $('#question-list').innerHTML = '';
     updateTopbar();
     setMirror(false);
     $('#scene-caption').className = 'scene-caption';
@@ -234,28 +257,54 @@
     $('#lens-caption').textContent = '';
     $('#reveal').classList.remove('yokai', 'full');
 
-    const [h, t] = await Promise.all([portraitHTML(v, null), portraitHTML(v, v.trueForm)]);
-    if (!cur || cur.v.id !== v.id) return;
-    const ph = $('#portrait-human'), pt = $('#portrait-true');
-    ph.innerHTML = h.html; pt.innerHTML = t.html;
-    [[ph, h], [pt, t]].forEach(([p, r]) => { p.className = 'portrait-wrap' + (r.img ? ' img' : ''); void p.offsetWidth; p.classList.add('enter'); });
-    $('#reveal').classList.toggle('yokai', !!v.trueForm);
-
-    Sound.knock(v.trueForm === 'wonhon');
-    renderQuestions();
-    say(v.title, v.dialogue);
-    if (v.voice && window.Voice) {
-      setTimeout(() => { if (cur && cur.v && cur.v.id === v.id) Voice.play(v.id, v.voice, { priority: 2 }); }, 420);
-    }
-    setTimeout(() => {
+    const unlockReady = () => {
       if (!cur || cur.v.id !== v.id || cur.decided) return;
-      spawnDocs(v);
-      Sound.paper();
-      setTimeout(() => Sound.woodClack(), 90);
-      if (v.bribe) setTimeout(() => Sound.pouchJingle(), 200);
+      renderQuestions();
       cur.ready = true;
       lockStamps(false);
-    }, 450);
+    };
+
+    if (window.VisitorAnim) {
+      await VisitorAnim.playEntrance({
+        visitor: v, dayData: d, index: S.visitorIdx, hospitalId: 'checkpoint',
+        pattern, hesitationAction, isStatic: !!v.trueForm,
+        settings: Store.getSettings(),
+        onRenderPortrait: async () => {
+          const [h, t] = await Promise.all([portraitHTML(v, null), portraitHTML(v, v.trueForm)]);
+          if (!cur || cur.v.id !== v.id) return;
+          const ph = $('#portrait-human'), pt = $('#portrait-true');
+          ph.innerHTML = h.html; pt.innerHTML = t.html;
+          [[ph, h], [pt, t]].forEach(([p, r]) => { p.className = 'portrait-wrap is-hidden' + (r.img ? ' img' : ''); });
+          $('#reveal').classList.toggle('yokai', !!v.trueForm);
+        },
+        onShowDialogue: () => {
+          if (!cur || cur.v.id !== v.id) return;
+          say(v.title, v.dialogue);
+          if (v.voice && window.Voice) Voice.play(v.id, v.voice, { priority: 2 });
+        },
+        onRenderDocs: () => {
+          if (!cur || cur.v.id !== v.id || cur.decided) return;
+          spawnDocs(v);
+          Sound.paper();
+          setTimeout(() => Sound.woodClack(), 90);
+          if (v.bribe) setTimeout(() => Sound.pouchJingle(), 200);
+        },
+        onReady: unlockReady
+      });
+    } else {
+      const [h, t] = await Promise.all([portraitHTML(v, null), portraitHTML(v, v.trueForm)]);
+      if (!cur || cur.v.id !== v.id) return;
+      const ph = $('#portrait-human'), pt = $('#portrait-true');
+      ph.innerHTML = h.html; pt.innerHTML = t.html;
+      [[ph, h], [pt, t]].forEach(([p, r]) => { p.className = 'portrait-wrap' + (r.img ? ' img' : ''); void p.offsetWidth; p.classList.add('enter'); });
+      $('#reveal').classList.toggle('yokai', !!v.trueForm);
+      Sound.knock(v.trueForm === 'wonhon');
+      say(v.title, v.dialogue);
+      setTimeout(() => {
+        if (!cur || cur.v.id !== v.id || cur.decided) return;
+        spawnDocs(v); Sound.paper(); unlockReady();
+      }, 450);
+    }
   }
 
   /* ---------------- 대사 (타자기) ---------------- */
@@ -271,7 +320,12 @@
     if (txt == null) return;
     clearInterval(typeTimer);
     const box = $('#speech-text');
-    fullText = txt; box.textContent = ''; typing = true;
+    fullText = txt;
+    const st = Store.getSettings();
+    const speedMode = st.fastMode ? 'instant' : (st.typeSpeed || 'normal');
+    if (speedMode === 'instant') { finishTyping(); return; }
+    const stepMs = speedMode === 'fast' ? 12 : 26;
+    box.textContent = ''; typing = true;
     $('#speech').classList.remove('has-more');
     let i = 0;
     typeTimer = setInterval(() => {
@@ -279,7 +333,7 @@
       box.textContent = fullText.slice(0, i);
       if (i % 3 === 0) Sound.voiceBlip(cur && cur.v);
       if (i >= fullText.length) finishTyping();
-    }, 26);
+    }, stepMs);
   }
   function finishTyping() {
     clearInterval(typeTimer); typing = false;
@@ -660,6 +714,8 @@
   function endDay() {
     busy = true;
     Sound.stopAmbient();
+    if (window.VisitorAnim) VisitorAnim.cancel();
+    if (window.SceneEffects) SceneEffects.stop();
     const d = day(), log = S.dayLog;
     const rows = [];
     rows.push({ label: '기본 일당', amount: CFG.baseWage, cls: 'plus' });
@@ -899,9 +955,35 @@
           <input type="range" id="m-sfx" min="0" max="100" value="${sfxPct}">
         </div>
         <div class="sound-row">
+          <label for="m-ambsfx">🏮 환경 효과음 음량 (<b id="m-ambsfx-val">${Math.round((st.ambientSfxVolume ?? 0.8) * 100)}%</b>)</label>
+          <input type="range" id="m-ambsfx" min="0" max="100" value="${Math.round((st.ambientSfxVolume ?? 0.8) * 100)}">
+        </div>
+        <div class="sound-row">
           <label for="m-voice">🎙 음성 음량 (<b id="m-voice-val">${voicePct}%</b>)</label>
           <input type="range" id="m-voice" min="0" max="100" value="${voicePct}">
         </div>
+        <div class="sound-row"><label>🚶 방문객 연출</label>
+          <select id="opt-vanim">
+            <option value="off" ${st.visitorAnim === 'off' ? 'selected' : ''}>끄기</option>
+            <option value="simple" ${st.visitorAnim === 'simple' ? 'selected' : ''}>간소화</option>
+            <option value="normal" ${!st.visitorAnim || st.visitorAnim === 'normal' ? 'selected' : ''}>기본</option>
+          </select>
+        </div>
+        <div class="sound-row"><label>🌙 환경 연출</label>
+          <select id="opt-scenefx">
+            <option value="off" ${st.sceneFx === 'off' ? 'selected' : ''}>끄기</option>
+            <option value="normal" ${!st.sceneFx || st.sceneFx === 'normal' ? 'selected' : ''}>기본</option>
+            <option value="enhanced" ${st.sceneFx === 'enhanced' ? 'selected' : ''}>강화</option>
+          </select>
+        </div>
+        <div class="sound-row"><label>⌨ 대사 타이핑</label>
+          <select id="opt-typespeed">
+            <option value="instant" ${st.typeSpeed === 'instant' ? 'selected' : ''}>즉시 표시</option>
+            <option value="fast" ${st.typeSpeed === 'fast' ? 'selected' : ''}>빠르게</option>
+            <option value="normal" ${!st.typeSpeed || st.typeSpeed === 'normal' ? 'selected' : ''}>기본</option>
+          </select>
+        </div>
+        <div class="sound-row"><label><input type="checkbox" id="opt-fastmode" ${st.fastMode ? 'checked' : ''}> 빠른 진행 모드 (등장 연출 생략)</label></div>
         <div class="sound-row"><label><input type="checkbox" id="opt-voice" ${voiceOn ? 'checked' : ''}> AI 음성 연출 사용</label></div>
         <div class="sound-test">
           <span>효과음 시연:</span>
@@ -940,12 +1022,22 @@
       Sound.setSfxVolume(v);
       Store.setSettings({ sfxVolume: v });
     };
+    $('#m-ambsfx').oninput = e => {
+      const v = Number(e.target.value) / 100;
+      $('#m-ambsfx-val').textContent = e.target.value + '%';
+      if (window.AmbientSfx) AmbientSfx.setVolume(v);
+      Store.setSettings({ ambientSfxVolume: v });
+    };
     $('#m-voice').oninput = e => {
       const v = Number(e.target.value) / 100;
       $('#m-voice-val').textContent = e.target.value + '%';
       if (window.Voice) Voice.setVolume(v);
       Store.setSettings({ voiceVolume: v });
     };
+    $('#opt-vanim').onchange = e => { Store.setSettings({ visitorAnim: e.target.value }); applyAccessibility(); };
+    $('#opt-scenefx').onchange = e => { Store.setSettings({ sceneFx: e.target.value }); applyAccessibility(); };
+    $('#opt-typespeed').onchange = e => { Store.setSettings({ typeSpeed: e.target.value }); };
+    $('#opt-fastmode').onchange = e => { Store.setSettings({ fastMode: e.target.checked }); applyAccessibility(); };
     $('#opt-voice').onchange = e => {
       if (window.Voice) Voice.setEnabled(e.target.checked);
       Store.setSettings({ voiceEnabled: e.target.checked });
@@ -962,10 +1054,10 @@
     }));
     $('#m-help').onclick = openHelp;
     $('#m-codex').onclick = openCodex;
-    $('#m-title').onclick = () => { closeModal(); Sound.stopAmbient(); if (window.Voice) Voice.stop(true); refreshTitle(); show('screen-title'); Sound.playBGM('bgm_title'); };
+    $('#m-title').onclick = () => { closeModal(); Sound.stopAmbient(); if (window.VisitorAnim) VisitorAnim.cancel(); if (window.SceneEffects) SceneEffects.stop(); if (window.Voice) Voice.stop(true); refreshTitle(); show('screen-title'); Sound.playBGM('bgm_title'); };
     $('#m-reset').onclick = () => {
       if (confirm('진행 상황, 야사 도감, 엔딩 기록이 모두 지워집니다. 계속할까요?')) {
-        Store.resetAll(); closeModal(); Sound.stopAmbient(); if (window.Voice) Voice.resetSession(); refreshTitle(); show('screen-title'); toast('모든 기록을 지웠습니다.');
+        Store.resetAll(); closeModal(); Sound.stopAmbient(); if (window.VisitorAnim) VisitorAnim.cancel(); if (window.SceneEffects) SceneEffects.stop(); if (window.Voice) Voice.resetSession(); refreshTitle(); show('screen-title'); toast('모든 기록을 지웠습니다.');
       }
     };
   }
@@ -985,6 +1077,7 @@
       if (st.voiceVolume !== undefined) Voice.setVolume(st.voiceVolume);
       Voice.setMuted(!!st.muted);
     }
+    applyAccessibility();
     syncSoundButtons();
     refreshTitle();
     preloadArt();

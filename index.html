@@ -13,6 +13,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&family=Noto+Serif+KR:wght@400;700;900&family=Song+Myung&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/visitor-animation.css">
   <meta name="google-adsense-account" content="ca-pub-3321070604000141">
 </head>
 <body>
@@ -92,14 +93,17 @@
             <div class="gate-beam"></div>
             <div class="lantern"><div class="lantern-body"><span>檢</span></div></div>
           </div>
+          <div class="scene-shadow-layer" id="scene-shadow-layer"></div>
           <div class="portrait-wrap" id="portrait-human"></div>
           <div class="reveal" id="reveal">
             <div class="reveal-bg"></div>
             <div class="portrait-wrap" id="portrait-true"></div>
           </div>
           <div class="lens" id="lens"><span class="lens-caption" id="lens-caption"></span></div>
+          <div class="scene-glass-glint" id="scene-glass-glint"></div>
           <div class="candle-glow"></div>
           <div class="scene-caption" id="scene-caption"></div>
+          <div class="scene-approach-status" id="scene-approach-status" aria-live="polite"></div>
         </div>
 
         <div class="speech paper" id="speech">
@@ -180,10 +184,14 @@
 <div id="fx-flash"></div>
 
 <script src="js/scenarios.js"></script>
+<script src="data/animation-presets.js"></script>
 <script src="js/audio.js"></script>
+<script src="js/ambient-sfx.js"></script>
 <script src="js/voice.js"></script>
 <script src="js/storage.js"></script>
 <script src="js/portraits.js"></script>
+<script src="js/visitor-animation.js"></script>
+<script src="js/scene-effects.js"></script>
 <script src="js/game.js"></script>
 </body>
 </html>
