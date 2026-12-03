@@ -41,13 +41,13 @@
 .portrait-wrap.anim-enter-sudden { animation: pEnterSudden 0.16s ease-out forwards; }
 .portrait-wrap.anim-idle-breathe { animation: pIdleBreathe 4.8s ease-in-out infinite; }
 
-@keyframes pEnterNormal { 0% { opacity: 0; transform: translateX(-14px) scale(0.95); filter: brightness(0.6); } 100% { opacity: 1; transform: translateX(0) scale(1); filter: brightness(1); } }
-@keyframes pEnterHurried { 0% { opacity: 0; transform: translateX(-20px) scale(0.95); } 100% { opacity: 1; transform: translateX(0) scale(1); } }
-@keyframes pEnterWeak { 0% { opacity: 0; transform: translateY(6px) scale(0.94); filter: brightness(0.55); } 100% { opacity: 1; transform: translateY(0) scale(1); filter: brightness(1); } }
-@keyframes pEnterSilent { 0% { opacity: 0; filter: brightness(0.45); } 100% { opacity: 1; filter: brightness(1); } }
-@keyframes pEnterShadow { 0% { opacity: 0; transform: scale(0.96); filter: brightness(0.25); } 100% { opacity: 1; transform: scale(1); filter: brightness(1); } }
-@keyframes pEnterSudden { 0% { opacity: 0; transform: scale(1.03); } 100% { opacity: 1; transform: scale(1); } }
-@keyframes pIdleBreathe { 0%, 100% { transform: translateY(0) scaleY(1); } 50% { transform: translateY(-1.5px) scaleY(1.007); } }
+@keyframes pEnterNormal { 0% { opacity: 0; transform: translateX(calc(-50% - 14px)) scale(0.95); filter: brightness(0.6); } 100% { opacity: 1; transform: translateX(-50%) scale(1); filter: brightness(1); } }
+@keyframes pEnterHurried { 0% { opacity: 0; transform: translateX(calc(-50% - 20px)) scale(0.95); } 100% { opacity: 1; transform: translateX(-50%) scale(1); } }
+@keyframes pEnterWeak { 0% { opacity: 0; transform: translateX(-50%) translateY(6px) scale(0.94); filter: brightness(0.55); } 100% { opacity: 1; transform: translateX(-50%) translateY(0) scale(1); filter: brightness(1); } }
+@keyframes pEnterSilent { 0% { opacity: 0; transform: translateX(-50%); filter: brightness(0.45); } 100% { opacity: 1; transform: translateX(-50%); filter: brightness(1); } }
+@keyframes pEnterShadow { 0% { opacity: 0; transform: translateX(-50%) scale(0.96); filter: brightness(0.25); } 100% { opacity: 1; transform: translateX(-50%) scale(1); filter: brightness(1); } }
+@keyframes pEnterSudden { 0% { opacity: 0; transform: translateX(-50%) scale(1.03); } 100% { opacity: 1; transform: translateX(-50%) scale(1); } }
+@keyframes pIdleBreathe { 0%, 100% { transform: translateX(-50%) translateY(0) scaleY(1); } 50% { transform: translateX(-50%) translateY(-1.5px) scaleY(1.007); } }
 
 #app.anim-off .portrait-wrap.anim-idle-breathe,
 #app.anim-off .scene-shadow-layer,
