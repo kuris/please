@@ -25,7 +25,17 @@
   let busy = false;
   let zTop = 20;
   let mirrorActive = false;
+  let settleTransitioning = false;
+  let settleIsLast = false;
+  let storageWarned = false;
+  const ENABLE_SETTLE_INTERSTITIAL = false;
   const docs = {};
+
+  function notifyStorageUnavailable() {
+    if (storageWarned || (Store.isWritable && Store.isWritable())) return;
+    storageWarned = true;
+    toast('브라우저 저장이 제한되어 새로고침 시 이어하기가 불가능합니다. 현재 플레이는 계속할 수 있습니다.', '', 4200);
+  }
 
   const newState = () => ({
     dayIdx: 0, coins: CFG.startCoins, warnings: 0, corruption: 0,
@@ -121,6 +131,7 @@
     Sound.resume(); Sound.click();
     S = newState();
     Store.setSave(S);
+    notifyStorageUnavailable();
     goIntro();
   }
   function continueGame() {
@@ -190,6 +201,10 @@
     setMirror(false);
     updateTopbar();
     clearDesk(true);
+    lockStamps(true);
+    $('#speech-name').textContent = '검문소';
+    $('#speech-text').textContent = '손님이 다가오는 중…';
+    $('#scene-caption').className = 'scene-caption';
     show('screen-game');
     $('#desk-hint').classList.remove('hide');
     setTimeout(nextVisitor, 700);
@@ -209,8 +224,9 @@
     const d = day();
     if (S.visitorIdx >= d.visitors.length) return endDay();
     const v = d.visitors[S.visitorIdx];
-    cur = { v, revealed: false, decided: false, asked: new Set() };
+    cur = { v, revealed: false, decided: false, ready: false, asked: new Set() };
     busy = false;
+    lockStamps(true);
     updateTopbar();
     setMirror(false);
     $('#scene-caption').className = 'scene-caption';
@@ -219,24 +235,27 @@
     $('#reveal').classList.remove('yokai', 'full');
 
     const [h, t] = await Promise.all([portraitHTML(v, null), portraitHTML(v, v.trueForm)]);
+    if (!cur || cur.v.id !== v.id) return;
     const ph = $('#portrait-human'), pt = $('#portrait-true');
     ph.innerHTML = h.html; pt.innerHTML = t.html;
     [[ph, h], [pt, t]].forEach(([p, r]) => { p.className = 'portrait-wrap' + (r.img ? ' img' : ''); void p.offsetWidth; p.classList.add('enter'); });
     $('#reveal').classList.toggle('yokai', !!v.trueForm);
 
     Sound.knock(v.trueForm === 'wonhon');
-    setTimeout(() => {
-      spawnDocs(v);
-      Sound.paper();
-      setTimeout(() => Sound.woodClack(), 90);
-      if (v.bribe) setTimeout(() => Sound.pouchJingle(), 200);
-    }, 450);
     renderQuestions();
     say(v.title, v.dialogue);
     if (v.voice && window.Voice) {
       setTimeout(() => { if (cur && cur.v && cur.v.id === v.id) Voice.play(v.id, v.voice, { priority: 2 }); }, 420);
     }
-    lockStamps(false);
+    setTimeout(() => {
+      if (!cur || cur.v.id !== v.id || cur.decided) return;
+      spawnDocs(v);
+      Sound.paper();
+      setTimeout(() => Sound.woodClack(), 90);
+      if (v.bribe) setTimeout(() => Sound.pouchJingle(), 200);
+      cur.ready = true;
+      lockStamps(false);
+    }, 450);
   }
 
   /* ---------------- 대사 (타자기) ---------------- */
@@ -521,7 +540,7 @@
   function lockStamps(lock) { $('#btn-pass').disabled = lock; $('#btn-deny').disabled = lock; }
 
   function decide(choice) {
-    if (!cur || cur.decided || busy) return;
+    if (!cur || !cur.ready || cur.decided || busy) return;
     Sound.resume();
     cur.decided = true; busy = true;
     lockStamps(true);
@@ -671,7 +690,13 @@
     $('#epilogue').innerHTML = eps.length ? `<h4>그 밤 이후의 이야기</h4>` + eps.map((t, i) => `<p style="animation-delay:${delay + 0.4 + i * 0.35}s">${t}</p>`).join('') : '';
 
     const last = S.dayIdx >= D.days.length - 1;
-    $('#btn-next-day').textContent = last ? '결말 보기' : '다음 밤으로';
+    settleIsLast = last;
+    settleTransitioning = false;
+    const nextBtn = $('#btn-next-day');
+    if (nextBtn) {
+      nextBtn.disabled = false;
+      nextBtn.textContent = last ? '결말 보기' : '다음 밤으로';
+    }
     S.dayLog = null;
     if (!last) { S.dayIdx++; S.visitorIdx = 0; Store.setSave(S); }
     show('screen-settle');
@@ -682,53 +707,68 @@
     setTimeout(() => Sound.coin(), Math.round(delay * 1000));
   }
 
-  let adSenseLoaded = false;
   function loadAdSenseOnce() {
     const sp = $('#settle-partner');
     if (sp && !sp.dataset.loaded) {
       sp.dataset.loaded = '1';
-      sp.innerHTML = '<iframe src="https://coupa.ng/cry4qw" width="100%" height="75" frameborder="0" scrolling="no" referrerpolicy="unsafe-url"></iframe>' +
-        '<p class="partner-notice">이 포스팅은 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.</p>';
+      sp.innerHTML = `<div class="partner-card">
+        <div class="partner-head">🏮 야간 검문소 추천 (제휴 링크)</div>
+        <p class="partner-desc">조선 괴담 · 미스터리 소품을 쿠팡에서 둘러보세요.</p>
+        <a class="partner-link" href="https://coupa.ng/cry4qw" target="_blank" rel="noopener noreferrer">제휴 상품 보러가기 ↗</a>
+        <p class="partner-notice">이 포스팅은 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.</p>
+      </div>`;
       sp.hidden = false;
     }
-    if (adSenseLoaded) return;
-    adSenseLoaded = true;
-    window.adsbygoogle = window.adsbygoogle || [];
-    window.adBreak = window.adConfig = function (o) { window.adsbygoogle.push(o); };
-    window.adConfig({ preloadAdBreaks: 'on', sound: 'on' });
-    const s = document.createElement('script');
-    s.async = true;
-    s.crossOrigin = 'anonymous';
-    s.dataset.adFrequencyHint = '30s';
-    s.src = 'https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-3321070604000141';
-    document.head.appendChild(s);
+    // SPA 내 전역 AdSense Auto Ads(앵커/전면) 누수 및 콜백 누락으로 인한 진행 차단을 막기 위해
+    // 전면 광고 스크립트 주입은 비활성화한다.
   }
+
   function runNextNightAd(onDone) {
     let done = false;
     const finish = () => { if (done) return; done = true; onDone(); };
-    if (typeof window.adBreak !== 'function') return finish();
-    const timer = setTimeout(finish, 1200);
+    const allowAd = ENABLE_SETTLE_INTERSTITIAL || !!window.__TEST_AD_BREAK__;
+    if (!allowAd || typeof window.adBreak !== 'function') return finish();
+
+    let adStarted = false;
+    let adClosed = false;
+    const preTimer = setTimeout(() => { if (!adStarted) finish(); }, 1200);
+    const postSafety = setTimeout(() => { finish(); }, 12000);
     try {
       window.adBreak({
         type: 'next',
         name: 'next-night',
-        beforeAd: () => { clearTimeout(timer); Sound.stopBGM(); },
-        afterAd: () => {},
-        adBreakDone: () => { clearTimeout(timer); finish(); }
+        beforeAd: () => {
+          adStarted = true;
+          clearTimeout(preTimer);
+          Sound.stopBGM();
+        },
+        afterAd: () => {
+          adClosed = true;
+          setTimeout(() => { clearTimeout(postSafety); finish(); }, 50);
+        },
+        adBreakDone: () => {
+          clearTimeout(preTimer);
+          clearTimeout(postSafety);
+          if (!adStarted || adClosed) finish();
+          else setTimeout(finish, 0);
+        }
       });
     } catch (e) {
-      clearTimeout(timer);
+      clearTimeout(preTimer);
+      clearTimeout(postSafety);
       finish();
     }
   }
 
   function afterSettle() {
+    if (settleTransitioning) return;
+    settleTransitioning = true;
     Sound.click();
     const btn = $('#btn-next-day');
     if (btn) btn.disabled = true;
     runNextNightAd(() => {
       if (btn) btn.disabled = false;
-      if (S.dayLog === null && Store.getSave() && Store.getSave().dayIdx === S.dayIdx && S.dayIdx < D.days.length && $('#btn-next-day').textContent !== '결말 보기') {
+      if (!settleIsLast && S.dayIdx < D.days.length) {
         return goIntro();
       }
       showEnding(determineEnding());

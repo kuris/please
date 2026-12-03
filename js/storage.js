@@ -4,6 +4,20 @@
 window.Store = (() => {
   const KEY = 'yagan-geommunso-v1';
   const blank = () => ({ save: null, lore: [], endings: [], settings: { muted: false, ambient: true, volume: 0.85, bgmVolume: 0.85, sfxVolume: 0.85, voiceEnabled: true, voiceVolume: 0.9 }, plays: 0 });
+  let writable = true;
+
+  function checkWritable() {
+    try {
+      const k = '__yagan_test__';
+      localStorage.setItem(k, '1');
+      localStorage.removeItem(k);
+      writable = true;
+    } catch (e) {
+      writable = false;
+    }
+    return writable;
+  }
+  checkWritable();
 
   function read() {
     try {
@@ -13,11 +27,12 @@ window.Store = (() => {
     } catch (e) { return blank(); }
   }
   function write(d) {
-    try { localStorage.setItem(KEY, JSON.stringify(d)); } catch (e) {}
+    try { localStorage.setItem(KEY, JSON.stringify(d)); writable = true; } catch (e) { writable = false; }
   }
   function update(fn) { const d = read(); fn(d); write(d); return d; }
 
   return {
+    isWritable: () => writable,
     getSave: () => read().save,
     setSave: s => update(d => { d.save = JSON.parse(JSON.stringify(s)); }),
     clearSave: () => update(d => { d.save = null; }),
